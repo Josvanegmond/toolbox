@@ -21,6 +21,13 @@ jobs:
               done
             done
           done
+      - name: Find the per-station file
+        run: |
+          echo "== folder listing (rioolwater files)"
+          curl -s https://data.rivm.nl/covid-19/ | grep -o -i -E '<a href="[^"]*rioolwater[^"]*"[^<]*</a>[^<]*' | sed -E 's/<[^>]+>//g' | head -40
+          echo "== catalogue record a2960b68 (per measurement)"
+          curl -s -H "Accept: application/json" "https://data.rivm.nl/meta/srv/api/records/a2960b68-9d3f-4dc3-9485-600570cd52b9" | grep -o -E 'https?://[^"<> ]*(rioolwater|\.csv|\.json)[^"<> ]*' | sort -u | head -20
+          curl -s "https://data.rivm.nl/meta/srv/api/records/a2960b68-9d3f-4dc3-9485-600570cd52b9/formatters/xml" | grep -o -E '<(gco:CharacterString|gmd:URL)>[^<]*(rioolwater|csv|json|Datum|datum|wijzig|change)[^<]*' | head -20
       - name: Compare
         shell: python
         run: |
