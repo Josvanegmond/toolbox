@@ -637,10 +637,29 @@
   };
   const day = (s) => Date.UTC(+s.slice(0,4), +s.slice(5,7) - 1, +s.slice(8,10));
 
+  // RIVM publishes each file as JSON and as CSV. The JSON is tried first; the CSV is the fallback.
+  // Both come out as rows of text fields named after RIVM's columns, so the rest of the page
+  // doesn't care which one loaded.
   async function load(key){
-    const r = await fetch(BASE + FILES[key]);
-    if (!r.ok) throw new Error(FILES[key] + ": HTTP " + r.status);
-    return parseCSV(await r.text());
+    const csv = FILES[key], json = csv.replace(/\.csv$/, ".json");
+    try {
+      const r = await fetch(BASE + json);
+      if (!r.ok) throw new Error(json + ": HTTP " + r.status);
+      return jsonRows(await r.json());
+    } catch (e) {
+      const r = await fetch(BASE + csv);
+      if (!r.ok) throw new Error(csv + ": HTTP " + r.status);
+      return parseCSV(await r.text());
+    }
+  }
+  function jsonRows(data){
+    const rows = Array.isArray(data) ? data : Object.values(data || {}).find(Array.isArray);
+    if (!rows) throw new Error("unexpected JSON");
+    return rows.map((o) => {
+      const r = {};
+      for (const k in o) r[k] = o[k] == null ? "" : String(o[k]);
+      return r;
+    });
   }
 
   // ---------- formatting ----------
