@@ -1,0 +1,62 @@
+# Temporary: one-off check of RIVM's files. Delete this branch afterwards.
+name: Data check
+on:
+  push:
+    branches: [data-check]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download
+        run: |
+          mkdir d && cd d
+          for f in COVID-19_rioolwaterdata COVID-19_rioolwaterdata_landelijk COVID-19_infectieradar_positieve_testuitslagen_per_week ARI_Infectieradar_symptomen_per_dag COVID-19_varianten; do
+            for ext in json csv; do
+              for try in 1 2 3; do
+                code=$(curl -s -o "$f.$ext" -D "$f.$ext.h" -w "%{http_code}" -H "Origin: https://josvanegmond.github.io" "https://data.rivm.nl/covid-19/$f.$ext")
+                printf '%-62s try %s: HTTP %s  %8s bytes  %s | %s\n' "$f.$ext" "$try" "$code" "$(stat -c %s "$f.$ext")" \
+                  "$(grep -i '^last-modified' "$f.$ext.h" | tr -d '\r')" "$(grep -i '^access-control-allow-origin' "$f.$ext.h" | tr -d '\r')"
+              done
+            done
+          done
+      - name: Compare
+        shell: python
+        run: |
+          import csv, json, io, collections
+          def rows(name):
+              out = {}
+              try:
+                  out["json"] = json.load(open(f"d/{name}.json"))
+              except Exception as e:
+                  print(name, "json: unreadable", e)
+              try:
+                  out["csv"] = list(csv.DictReader(open(f"d/{name}.csv", encoding="utf-8-sig"), delimiter=";"))
+              except Exception as e:
+                  print(name, "csv: unreadable", e)
+              return out
+          for name in ["COVID-19_rioolwaterdata_landelijk", "COVID-19_rioolwaterdata"]:
+              print("\n=====", name)
+              for kind, data in rows(name).items():
+                  if isinstance(data, dict):
+                      print(kind, "top-level object with keys", list(data)[:10]); continue
+                  if not data: print(kind, "empty"); continue
+                  print(kind, len(data), "rows; fields:", list(data[0].keys()))
+                  print(kind, "first:", data[0]); print(kind, "last:", data[-1])
+                  rep = collections.Counter(str(r.get("Date_of_report"))[:10] for r in data)
+                  print(kind, "Date_of_report values:", rep.most_common(5))
+                  print(kind, "Version values:", collections.Counter(str(r.get("Version")) for r in data).most_common(5))
+                  dm = sorted(str(r.get("Date_measurement"))[:10] for r in data)
+                  print(kind, "Date_measurement range:", dm[0], "to", dm[-1])
+                  if name.endswith("landelijk"):
+                      pts = sorted((str(r["Date_measurement"])[:10], float(str(r["RNA_flow_per_100000"]).replace(",", ".") or "nan")) for r in data if str(r["RNA_flow_per_100000"]) not in ("", "None", "NA"))
+                      print(kind, "last 21 days (x1e11):", [(d, round(v / 1e11)) for d, v in pts[-21:]])
+                      recent = [p for p in pts if p[0] >= "2026-06-01"]
+                      pk = max(recent, key=lambda p: p[1]); print(kind, "peak since June 2026:", pk[0], round(pk[1] / 1e11))
+                  else:
+                      ut = [r for r in data if "utrecht" in str(r.get("RWZI_AWZI_name", "")).lower()]
+                      names = collections.Counter(r["RWZI_AWZI_name"] for r in ut); print(kind, "Utrecht-named stations:", dict(names))
+                      for st in names:
+                          s = sorted((str(r["Date_measurement"])[:10], str(r["RNA_flow_per_100000"])) for r in ut if r["RWZI_AWZI_name"] == st)
+                          print(kind, st, "last 6:", [(d, round(float(v) / 1e11) if v not in ("", "None", "NA") else v) for d, v in s[-6:]])
