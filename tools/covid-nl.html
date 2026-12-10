@@ -179,7 +179,7 @@
   .seg.years{ align-items:center; gap:6px; padding:3px 3px 3px 12px; font-size:12.5px; color:var(--muted); }
   .seg[hidden]{ display:none; }
   .seg.years select{ padding:3px 6px; font-size:12.5px; border-radius:999px; border-color:var(--accent); color:var(--ink); }
-  .seg button.yrsbtn{ border-left:1px solid var(--line); border-radius:0 999px 999px 0; }
+  .seg button.yrsbtn{ display:inline-flex; align-items:center; padding-inline:10px; }
   .alertband{ background:var(--alert-bg); color:var(--alert-ink); }
   .alertband-inner{
     max-width:var(--bar-max); margin:0 auto; display:flex; gap:10px; align-items:flex-start;
@@ -291,14 +291,12 @@
 <div class="stickybar">
   <div class="stickybar-inner">
     <div class="seg" role="group" data-i18n-aria="range_aria" id="range">
-      <button type="button" data-m="3" data-i18n="r3">3 mo</button>
+      <button type="button" data-m="1" data-i18n="r1">1 mo</button>
       <button type="button" data-m="6" data-i18n="r6">6 mo</button>
       <button type="button" data-m="12" data-i18n="r12">1 yr</button>
-      <button type="button" data-m="24" data-i18n="r24">2 yr</button>
-      <button type="button" data-m="36" data-i18n="r36">3 yr</button>
       <button type="button" data-m="48" data-i18n="r48">4 yr</button>
       <button type="button" data-m="0" data-i18n="rall">All</button>
-      <button type="button" class="yrsbtn" data-years data-i18n="r_years">Years</button>
+      <button type="button" class="yrsbtn" data-years data-i18n-aria="r_years" aria-label="Pick years"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg></button>
     </div>
     <div class="seg years" role="group" data-i18n-aria="range_aria" id="years" hidden>
       <label for="y0" data-i18n="yr_from">From</label><select id="y0"></select>
@@ -520,8 +518,8 @@
       src_cbs_areas: "Welke gemeente in welke provincie ligt.",
       src_pdok: "Provinciegrenzen en postcodegebieden voor de kaart.",
       src_rws: "Locaties van de rioolwaterstations.",
-      range_aria: "Periode", r3: "3 mnd", r6: "6 mnd", r12: "1 jr", r24: "2 jr", r36: "3 jr", r48: "4 jr", rall: "Alles",
-      yr_from: "Van", yr_to: "t/m", r_years: "Jaren", r_quick: "Terug naar snelkeuze",
+      range_aria: "Periode", r1: "1 mnd", r6: "6 mnd", r12: "1 jr", r48: "4 jr", rall: "Alles",
+      yr_from: "Van", yr_to: "t/m", r_years: "Kies jaren", r_quick: "Terug naar snelkeuze",
       rivm_stop: 'Het RIVM heeft abrupt <a href="https://www.rivm.nl/rioolwateronderzoek/actualiteiten-over-rioolwateronderzoek#stoppen-rioolwateronderzoek-covid19" target="_blank" rel="noopener">besloten</a> vanaf 2027 geen data meer te updaten. Teken de <a href="https://petities.nl/petities/behoud-onderzoek-en-publicatie-van-covid-19-in-het-rioolwater-door-het-rivm" target="_blank" rel="noopener">petitie</a> om deze cruciale informatievoorziening te laten behouden.',
       prov_toggle: "+ Provincies", provinces_on: "Provincies ✓", provinces_loading: "Provincies laden…", provinces_failed: "Provincies: stationsdata niet beschikbaar",
       table: "Tabel", method: "Methode", stats: "Cijfers", source: "Bron", sources: "Bronnen",
@@ -596,8 +594,8 @@
       src_cbs_areas: "Which municipality lies in which province.",
       src_pdok: "Province boundaries and postcode areas for the map.",
       src_rws: "Locations of the sewage stations.",
-      range_aria: "Time range", r3: "3 mo", r6: "6 mo", r12: "1 yr", r24: "2 yr", r36: "3 yr", r48: "4 yr", rall: "All",
-      yr_from: "From", yr_to: "to", r_years: "Years", r_quick: "Back to quick ranges",
+      range_aria: "Time range", r1: "1 mo", r6: "6 mo", r12: "1 yr", r48: "4 yr", rall: "All",
+      yr_from: "From", yr_to: "to", r_years: "Pick years", r_quick: "Back to quick ranges",
       rivm_stop: 'RIVM has abruptly <a href="https://www.rivm.nl/rioolwateronderzoek/actualiteiten-over-rioolwateronderzoek#stoppen-rioolwateronderzoek-covid19" target="_blank" rel="noopener">decided</a> to stop updating this data from 2027. Sign the <a href="https://petities.nl/petities/behoud-onderzoek-en-publicatie-van-covid-19-in-het-rioolwater-door-het-rivm" target="_blank" rel="noopener">petition</a> to keep this crucial source of information.',
       prov_toggle: "+ Provinces", provinces_on: "Provinces ✓", provinces_loading: "Loading provinces…", provinces_failed: "Provinces: station data unavailable",
       table: "Table", method: "Method", stats: "Stats", source: "Source", sources: "Sources",
@@ -718,8 +716,9 @@
   const FIRST_YEAR = 2020, THIS_YEAR = new Date().getUTCFullYear();
   const state = { months: 12, lastMonths: 12, y0: THIS_YEAR - 1, y1: THIS_YEAR, data: {}, plants: null, plantCode: null, pub: {}, failed: [], pv: null, showAll: false, showProv: false };
   try {
-    const m = localStorage.getItem("covidnl.months"); if (m !== null) state.months = +m;
-    const lm = localStorage.getItem("covidnl.lastmonths"); if (lm !== null && +lm >= 0) state.lastMonths = +lm;
+    const QUICK = [1, 6, 12, 48, 0];
+    const m = localStorage.getItem("covidnl.months"); if (m !== null) state.months = +m === -1 || QUICK.includes(+m) ? +m : 12;
+    const lm = localStorage.getItem("covidnl.lastmonths"); if (lm !== null && QUICK.includes(+lm)) state.lastMonths = +lm;
     const y = (localStorage.getItem("covidnl.years") || "").split("-").map(Number);
     if (y.length === 2 && y.every(v => v >= FIRST_YEAR && v <= THIS_YEAR) && y[0] <= y[1]) [state.y0, state.y1] = y;
   } catch (e) {}
