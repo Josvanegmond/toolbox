@@ -20,6 +20,7 @@
     --warn:#b5490f;
     --warn-soft:#faeadf;
     --bar-max:960px;
+    --alert-bg:#c2570c; --alert-ink:#ffffff;
     --bar-pad:16px;
     --shadow: 0 1px 2px rgba(10,13,14,0.04), 0 8px 24px -12px rgba(10,13,14,0.16);
     --grid:#e1e0d9;
@@ -27,6 +28,8 @@
     --tick:#6b6a65;
     --s1:#2a78d6; --s2:#eb6834; --s3:#1baf7a; --s4:#eda100;
     --s5:#e87ba4; --s6:#008300; --s7:#4a3aa7; --s8:#e34948;
+    --p1:#d64541; --p2:#e8833a; --p3:#c9a400; --p4:#7fb800; --p5:#1f9e5a; --p6:#13a3a0;
+    --p7:#2f9fe0; --p8:#5b5fd6; --p9:#9a4fd0; --p10:#d14fa6; --p11:#8a6a4a; --p12:#6f7f8f;
     --other:#b4b3ad;
     --nodata:#dcdbd5;
     --mapline:#9d9c95;
@@ -51,6 +54,8 @@
       --tick:#898781;
       --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500;
       --s5:#d55181; --s6:#008300; --s7:#9085e9; --s8:#e66767;
+      --p1:#ff6b66; --p2:#ff9d57; --p3:#e6c229; --p4:#9ad62b; --p5:#3fc07c; --p6:#2fc9c5;
+      --p7:#5cb8f0; --p8:#8b8ff0; --p9:#bb82ec; --p10:#ec7cc4; --p11:#b8946f; --p12:#9aa8b6;
       --other:#5c5b57;
     --nodata:#8a8983;
     --mapline:#4a4945;
@@ -75,6 +80,8 @@
     --tick:#898781;
     --s1:#3987e5; --s2:#d95926; --s3:#199e70; --s4:#c98500;
     --s5:#d55181; --s6:#008300; --s7:#9085e9; --s8:#e66767;
+    --p1:#ff6b66; --p2:#ff9d57; --p3:#e6c229; --p4:#9ad62b; --p5:#3fc07c; --p6:#2fc9c5;
+    --p7:#5cb8f0; --p8:#8b8ff0; --p9:#bb82ec; --p10:#ec7cc4; --p11:#b8946f; --p12:#9aa8b6;
     --other:#5c5b57;
     --nodata:#8a8983;
     --mapline:#4a4945;
@@ -168,6 +175,32 @@
   .tip .row b{ font-variant-numeric:tabular-nums; }
   .tip .row span{ color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
+  /* the year pickers take the quick range buttons' place */
+  .seg.years{ align-items:center; gap:6px; padding:3px 3px 3px 12px; font-size:12.5px; color:var(--muted); }
+  .seg[hidden]{ display:none; }
+  .seg.years select{ padding:3px 6px; font-size:12.5px; border-radius:999px; border-color:var(--accent); color:var(--ink); }
+  .seg button.yrsbtn{ display:inline-flex; align-items:center; padding-inline:10px; }
+  .alertband{ background:var(--alert-bg); color:var(--alert-ink); }
+  .alertband-inner{
+    max-width:var(--bar-max); margin:0 auto; display:flex; gap:10px; align-items:flex-start;
+    padding-block:12px; padding-left:max(var(--bar-pad), env(safe-area-inset-left, 0px)); padding-right:max(var(--bar-pad), env(safe-area-inset-right, 0px));
+    font-size:14.5px; font-weight:600; line-height:1.45;
+  }
+  .alertband .mark{ font-weight:800; flex:none; }
+  .alertband a{ color:inherit; text-decoration:underline; text-underline-offset:3px; font-weight:800; }
+  .alertband a:focus-visible{ outline:2px solid var(--alert-ink); outline-offset:2px; border-radius:2px; }
+  /* the national chart's Provinces switch, set apart from the legend's plain entries */
+  .legend button.chip.provbtn{ font-size:12.5px; font-weight:700; color:var(--accent); border-color:var(--accent); padding:3px 11px; }
+  .legend button.chip.provbtn[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink); }
+  /* each province in the national chart's legend switches its line on and off */
+  .legend button.pvchip{
+    font:inherit; font-size:12.5px; color:var(--muted); background:none; border:0; padding:2px 4px; margin:0 -4px;
+    display:inline-flex; align-items:center; gap:6px; cursor:pointer; border-radius:6px;
+  }
+  .legend button.pvchip:hover{ color:var(--ink); }
+  .legend button.pvchip[aria-pressed="false"]{ opacity:.45; text-decoration:line-through; }
+  .legend button.pvchip:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
+  .legend button.chip.provbtn.err{ color:var(--warn); border-color:var(--warn); background:var(--surface); }
   .plantbar{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:4px 0 8px; }
   select, .btn{
     font:inherit; font-size:13px; color:var(--ink); background:var(--surface);
@@ -266,11 +299,17 @@
 <div class="stickybar">
   <div class="stickybar-inner">
     <div class="seg" role="group" data-i18n-aria="range_aria" id="range">
-      <button type="button" data-m="3" data-i18n="r3">3 mo</button>
+      <button type="button" data-m="1" data-i18n="r1">1 mo</button>
       <button type="button" data-m="6" data-i18n="r6">6 mo</button>
       <button type="button" data-m="12" data-i18n="r12">1 yr</button>
-      <button type="button" data-m="24" data-i18n="r24">2 yr</button>
+      <button type="button" data-m="48" data-i18n="r48">4 yr</button>
       <button type="button" data-m="0" data-i18n="rall">All</button>
+      <button type="button" class="yrsbtn" data-years data-i18n-aria="r_years" aria-label="Pick years"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><rect x="2" y="3" width="12" height="11" rx="2"/><path d="M2 6.5h12M5.5 1.5v3M10.5 1.5v3"/></svg></button>
+    </div>
+    <div class="seg years" role="group" data-i18n-aria="range_aria" id="years" hidden>
+      <label for="y0" data-i18n="yr_from">From</label><select id="y0"></select>
+      <label for="y1" data-i18n="yr_to">to</label><select id="y1"></select>
+      <button type="button" data-quick data-i18n-aria="r_quick" aria-label="Quick ranges">&times;</button>
     </div>
     <div class="toolbar">
       <div class="langtoggle" role="group" aria-label="Taal / Language">
@@ -280,6 +319,12 @@
       <button type="button" class="helpbtn" data-open-about data-i18n="helpbtn">Bronnen &amp; hulp</button>
       <button type="button" class="themebtn" id="themeToggle">&#9788;</button>
     </div>
+  </div>
+</div>
+<div class="alertband" role="note">
+  <div class="alertband-inner">
+    <span class="mark" aria-hidden="true">!</span>
+    <div data-i18n-html="rivm_stop"></div>
   </div>
 </div>
 <div class="wrap">
@@ -300,6 +345,7 @@
       <h2 data-i18n="sew_h"></h2>
       <p class="sub" data-i18n="sew_sub"></p>
       <div class="stat"><span class="v" data-stat>–</span><span class="u" data-statu></span></div>
+      <div class="legend" data-legend></div>
       <div class="chart tall" data-chart></div>
       <div class="foot"><span class="links">
           <details class="tbl"><summary data-i18n="table">Table</summary><div class="tblwrap" data-table></div></details>
@@ -370,7 +416,6 @@
       </div>
       <div class="legend" data-legend></div>
       <div class="chart tall" data-chart><div class="empty"><button type="button" class="linkbtn" id="plantload" data-plantload></button></div></div>
-      <p class="note" data-clipnote hidden></p>
       <div class="foot"><details class="tbl"><summary data-i18n="table">Table</summary><div class="tblwrap" data-table></div></details>
         <span><span data-i18n="source">Source</span>: <a href="https://data.rivm.nl/meta/srv/dut/catalog.search#/metadata/a2960b68-9d3f-4dc3-9485-600570cd52b9" target="_blank" rel="noopener">RIVM</a> <span class="pub" data-pub="plants"></span></span></div>
     </section>
@@ -481,7 +526,10 @@
       src_cbs_areas: "Welke gemeente in welke provincie ligt.",
       src_pdok: "Provinciegrenzen en postcodegebieden voor de kaart.",
       src_rws: "Locaties van de rioolwaterstations.",
-      range_aria: "Periode", r3: "3 mnd", r6: "6 mnd", r12: "1 jr", r24: "2 jr", rall: "Alles",
+      range_aria: "Periode", r1: "1 mnd", r6: "6 mnd", r12: "1 jr", r48: "4 jr", rall: "Alles",
+      yr_from: "Van", yr_to: "t/m", r_years: "Kies jaren", r_quick: "Terug naar snelkeuze",
+      rivm_stop: 'Het RIVM heeft abrupt <a href="https://www.rivm.nl/rioolwateronderzoek/actualiteiten-over-rioolwateronderzoek#stoppen-rioolwateronderzoek-covid19" target="_blank" rel="noopener">besloten</a> vanaf 2027 geen data meer te updaten. Teken de <a href="https://petities.nl/petities/behoud-onderzoek-en-publicatie-van-covid-19-in-het-rioolwater-door-het-rivm" target="_blank" rel="noopener">petitie</a> om deze cruciale informatievoorziening te laten behouden.',
+      prov_toggle: "+ Provincies", provinces_on: "Provincies ✓", provinces_loading: "Provincies laden…", provinces_failed: "Provincies: stationsdata niet beschikbaar",
       table: "Tabel", method: "Methode", stats: "Cijfers", source: "Bron", sources: "Bronnen",
       sew_h: "Virus in rioolwater, landelijk", sew_sub: "RNA-deeltjes per 100.000 inwoners",
       m_value: "Waarde", m_value_d: "Gemiddelde over stations, gewogen naar inwoners",
@@ -501,7 +549,6 @@
       plant_h: "Virus in rioolwater, per station", plant_sub: "Gekozen station met het provinciegemiddelde en landelijk gemiddelde · tik op Stations in de legenda om de andere stations te tonen",
       station: "Rioolwaterstation",
       province_avg: "Provinciegemiddelde", st_lines: "Stations ({n})",
-      clipped: "Pieken boven {v} × 10¹¹ lopen boven de grafiek uit; beweeg erover voor de waarde.",
       zoom_in: "Inzoomen", zoom_out: "Uitzoomen", zoom_reset: "Zoom herstellen",
       zoom_hint: "Gebruik {key} + scrollen om te zoomen",
       pos_h: "Positieve tests, Infectieradar", pos_sub: "% deelnemers met een positieve test, per week",
@@ -555,7 +602,10 @@
       src_cbs_areas: "Which municipality lies in which province.",
       src_pdok: "Province boundaries and postcode areas for the map.",
       src_rws: "Locations of the sewage stations.",
-      range_aria: "Time range", r3: "3 mo", r6: "6 mo", r12: "1 yr", r24: "2 yr", rall: "All",
+      range_aria: "Time range", r1: "1 mo", r6: "6 mo", r12: "1 yr", r48: "4 yr", rall: "All",
+      yr_from: "From", yr_to: "to", r_years: "Pick years", r_quick: "Back to quick ranges",
+      rivm_stop: 'RIVM has abruptly <a href="https://www.rivm.nl/rioolwateronderzoek/actualiteiten-over-rioolwateronderzoek#stoppen-rioolwateronderzoek-covid19" target="_blank" rel="noopener">decided</a> to stop updating this data from 2027. Sign the <a href="https://petities.nl/petities/behoud-onderzoek-en-publicatie-van-covid-19-in-het-rioolwater-door-het-rivm" target="_blank" rel="noopener">petition</a> to keep this crucial source of information.',
+      prov_toggle: "+ Provinces", provinces_on: "Provinces ✓", provinces_loading: "Loading provinces…", provinces_failed: "Provinces: station data unavailable",
       table: "Table", method: "Method", stats: "Stats", source: "Source", sources: "Sources",
       sew_h: "Virus in sewage, national", sew_sub: "RNA particles per 100,000 inhabitants",
       m_value: "Value", m_value_d: "Population-weighted mean over stations",
@@ -575,7 +625,6 @@
       plant_h: "Virus in sewage, per station", plant_sub: "Selected station with the province and national averages · tap Stations in the legend to show the other stations",
       station: "Sewage station",
       province_avg: "Province average", st_lines: "Stations ({n})",
-      clipped: "Peaks above {v} × 10¹¹ run off the top of the chart; hover for the value.",
       zoom_in: "Zoom in", zoom_out: "Zoom out", zoom_reset: "Reset zoom",
       zoom_hint: "Use {key} + scroll to zoom",
       pos_h: "Positive tests, Infectieradar", pos_sub: "% of participants with a positive test, per week",
@@ -671,14 +720,27 @@
 
   // ---------- state ----------
   // the station chart shows station plantCode in province pv; showAll adds the province's other stations
-  const state = { months: 12, data: {}, plants: null, plantCode: null, pub: {}, failed: [], pv: null, showAll: false };
-  try { const m = localStorage.getItem("covidnl.months"); if (m !== null) state.months = +m; } catch (e) {}
+  // months: how far back from today (0 = everything), or -1 for the years y0 to y1 picked in the bar
+  const FIRST_YEAR = 2020, THIS_YEAR = new Date().getUTCFullYear();
+  const state = { months: 12, lastMonths: 12, y0: THIS_YEAR - 1, y1: THIS_YEAR, data: {}, plants: null, plantCode: null, pub: {}, failed: [], pv: null, showAll: false, showProv: false, provOff: new Set() };
+  try {
+    const QUICK = [1, 6, 12, 48, 0];
+    const m = localStorage.getItem("covidnl.months"); if (m !== null) state.months = +m === -1 || QUICK.includes(+m) ? +m : 12;
+    for (const code of JSON.parse(localStorage.getItem("covidnl.provoff") || "[]")) state.provOff.add(String(code));
+    const lm = localStorage.getItem("covidnl.lastmonths"); if (lm !== null && QUICK.includes(+lm)) state.lastMonths = +lm;
+    const y = (localStorage.getItem("covidnl.years") || "").split("-").map(Number);
+    if (y.length === 2 && y.every(v => v >= FIRST_YEAR && v <= THIS_YEAR) && y[0] <= y[1]) [state.y0, state.y1] = y;
+  } catch (e) {}
 
+  // the page's time range: from cutoff() up to and including rangeEnd()
   function cutoff(){
+    if (state.months === -1) return Date.UTC(state.y0, 0, 1);
     if (!state.months) return -Infinity;
     const now = new Date();
     return Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - state.months, now.getUTCDate());
   }
+  const rangeEnd = () => state.months === -1 ? Date.UTC(state.y1 + 1, 0, 1) - 1 : Infinity;
+  const inRange = (t) => t >= cutoff() && t <= rangeEnd();
 
   // ---------- chart primitives ----------
   function el(name, attrs, parent){
@@ -819,9 +881,10 @@
         const tol = s.tol ?? 4 * DAY;
         if (q && Math.abs(q.t - p.t) <= tol) {
           dots[i].setAttribute("cx", x(q.t)); dots[i].setAttribute("cy", y(q.v)); dots[i].setAttribute("visibility", "visible");
-          rows.push({ color: s.color, value: opt.tipFmt(q.v), name: s.name });
+          rows.push({ color: s.color, value: opt.tipFmt(q.v), name: s.name, v: q.v, main: i === (opt.primary || 0) });
         } else dots[i].setAttribute("visibility", "hidden");
       });
+      if (opt.sortTip) rows.sort((a, b) => (b.main - a.main) || (b.v - a.v));
       tipRows(tip, (opt.dateFmt || fmtDate)(p.t), rows);
       placeTip(box, tip, x(p.t), y(nearest(primary, p.t).v));
     }
@@ -904,16 +967,13 @@
     const refs = [...opt.avg, ...opt.nat];
     if (!stv.length && !refs.length) {
       const e = document.createElement("div"); e.className = "empty"; e.textContent = t("no_data_range"); box.appendChild(e);
-      return { clipped: false };
+      return;
     }
     const W = box.clientWidth, H = box.clientHeight;
     const M = { l: 44, r: 10, t: 10, b: 24 };
     const ts = [...lines.flatMap(l => l.pts.map(p => p.t)), ...refs.map(p => p.t)];
     const t0 = isFinite(opt.t0) ? opt.t0 : Math.min(...ts), t1 = Math.max(...ts);
-    // a rare spike would flatten everything else, so values far above the 99th percentile run off the top
-    const q99 = stv.length ? stv[Math.floor(0.99 * (stv.length - 1))] : 0, top = stv.length ? stv[stv.length - 1] : 0;
-    const yt = niceTicks(Math.max(top > 1.5 * q99 ? q99 : top, ...refs.map(p => p.v))), yMax = yt.max;
-    const clipped = top > yMax;
+    const yt = niceTicks(Math.max(stv.length ? stv[stv.length - 1] : 0, ...refs.map(p => p.v))), yMax = yt.max;
     const x = (tt) => M.l + (t1 === t0 ? 0.5 : (tt - t0) / (t1 - t0)) * (W - M.l - M.r);
     const y = (v) => H - M.b - (v / yMax) * (H - M.t - M.b);
     const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", tabindex: "0", "aria-label": opt.label }, null);
@@ -1006,7 +1066,6 @@
       }
     });
     box.appendChild(svg);
-    return { clipped, yMax };
   }
 
   function renderTable(node, head, rows){
@@ -1078,16 +1137,43 @@
   function drawSewage(){
     const card = document.getElementById("c-sewage"), all = state.data.sewage;
     if (!all) return;
-    const pts = all.filter(p => p.t >= cutoff()), last = all[all.length - 1];
+    const pts = all.filter(p => inRange(p.t)), last = all[all.length - 1];
     setStat(card, sewageFmt(last.v), t("unit_sewage") + " · " + fmtDate(last.t));
-    lineChart(card.querySelector("[data-chart]"), [{ name: t("national_avg"), color: css("--s1"), pts, maxGap: 9 * DAY }],
-      { yFmt: sewageFmt, tipFmt: (v) => sewageFmt(v) + " × 10¹¹", label: t("aria_sewage") });
+    const nat = { name: t("national_avg"), color: css("--s1"), pts, maxGap: 9 * DAY };
+    // with Provinces switched on: each province's weekly average (as on the map), plotted mid-week
+    const prov = state.showProv && mapState.built ? GEO.provinces.map((P, pv) => ({
+      code: P.code, name: P.name, color: css("--p" + (pv + 1)), width: 1.25, dots: false, maxGap: 15 * DAY, tol: 4 * DAY,
+      pts: mapState.weeks.map((w, wi) => ({ t: w + 3 * DAY, v: mapState.level[pv][wi] })).filter(q => q.v != null && inRange(q.t)),
+    })) : [];
+    if (prov.length) nat.width = 3;
+    const legend = card.querySelector("[data-legend]");
+    legend.replaceChildren();
+    if (prov.length) {
+      // the national line, then every province as a switch for its own line
+      const ns = document.createElement("span"), ni = document.createElement("i");
+      ni.style.background = nat.color; ns.append(ni, document.createTextNode(nat.name)); legend.appendChild(ns);
+      for (const s of prov.slice().sort((a, b) => a.name.localeCompare(b.name, "nl"))) {
+        const pb = document.createElement("button");
+        pb.type = "button"; pb.className = "pvchip"; pb.dataset.pv = s.code; pb.setAttribute("aria-pressed", String(!state.provOff.has(s.code)));
+        const i = document.createElement("i"); i.style.background = s.color;
+        pb.append(i, document.createTextNode(s.name));
+        legend.appendChild(pb);
+      }
+    }
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "chip provbtn"; b.dataset.toggle = "prov"; b.setAttribute("aria-pressed", String(state.showProv));
+    const failed = state.showProv && !mapState.built && state.loadState === "error";
+    b.classList.toggle("err", failed);
+    b.textContent = t(failed ? "provinces_failed" : state.showProv && !mapState.built ? "provinces_loading" : state.showProv ? "provinces_on" : "prov_toggle");
+    legend.prepend(b);
+    lineChart(card.querySelector("[data-chart]"), [...prov.filter(s => !state.provOff.has(s.code)), nat],
+      { yFmt: sewageFmt, tipFmt: (v) => sewageFmt(v) + " × 10¹¹", label: t("aria_sewage"), primary: prov.filter(s => !state.provOff.has(s.code)).length, sortTip: true });
     renderTable(card.querySelector("[data-table]"), [t("date"), "RNA × 10¹¹ / 100k"], pts.slice().reverse().map(p => [fmtDate(p.t), sewageFmt(p.v)]));
   }
   function drawPos(){
     const card = document.getElementById("c-pos"), all = state.data.pos;
     if (!all) return;
-    const pts = all.filter(p => p.t >= cutoff()), last = all[all.length - 1];
+    const pts = all.filter(p => inRange(p.t)), last = all[all.length - 1];
     setStat(card, pctFmt(last.v), tf("week_of", { date: fmtDate(last.t) }));
     lineChart(card.querySelector("[data-chart]"), [{ name: t("pos_series"), color: css("--s1"), pts, tol: 4 * DAY }],
       { yFmt: (v, d) => nf(d).format(v) + "%", tipFmt: pctFmt, label: t("aria_pos"), dateFmt: (x) => tf("Week_of", { date: fmtDate(x) }) });
@@ -1096,7 +1182,7 @@
   function drawAri(){
     const card = document.getElementById("c-ari"), all = state.data.ari;
     if (!all) return;
-    const c = cutoff(), raw = all.raw.filter(p => p.t >= c), ma = all.ma.filter(p => p.t >= c);
+    const raw = all.raw.filter(p => inRange(p.t)), ma = all.ma.filter(p => inRange(p.t));
     const lastMa = all.ma[all.ma.length - 1];
     setStat(card, pctFmt(lastMa.v), t("ma7") + " · " + fmtDate(lastMa.t));
     const series = [
@@ -1115,7 +1201,7 @@
     if (!all) return;
     const c = cutoff();
     const from = c === -Infinity ? c : Date.UTC(new Date(c).getUTCFullYear(), new Date(c).getUTCMonth(), 1);
-    const months = all.filter(m => m.t >= from);
+    const months = all.filter(m => m.t >= from && m.t <= rangeEnd());
     // up to 7 named lineages with the most samples in view; the rest folds into Other
     const tot = new Map();
     for (const m of months) for (const [k, v] of m.counts) if (k !== "Other") tot.set(k, (tot.get(k) || 0) + v);
@@ -1151,12 +1237,12 @@
     document.getElementById("provsel").hidden = false;
     document.getElementById("plantsel").hidden = false;
     const c = cutoff(), pv = state.pv, P = GEO.provinces[pv], codes = stationsIn(pv);
-    const mk = (code) => { const p = state.plants.get(code); return { code, name: p.name, pts: p.pts.filter(q => q.t >= c) }; };
+    const mk = (code) => { const p = state.plants.get(code); return { code, name: p.name, pts: p.pts.filter(q => inRange(q.t)) }; };
     const main = { ...mk(state.plantCode), color: css("--s1"), main: true };
     const others = codes.filter(code => code !== state.plantCode).map(mk).filter(l => l.pts.length);
     // weekly province level as on the map, plotted mid-week
-    const avg = mapState.weeks.map((w, wi) => ({ t: w + 3 * DAY, v: mapState.level[pv][wi] })).filter(q => q.v != null && q.t >= c);
-    const nat = (state.data.sewage || []).filter(q => q.t >= c);
+    const avg = mapState.weeks.map((w, wi) => ({ t: w + 3 * DAY, v: mapState.level[pv][wi] })).filter(q => q.v != null && inRange(q.t));
+    const nat = (state.data.sewage || []).filter(q => inRange(q.t));
     const legend = card.querySelector("[data-legend]");
     renderLegend(legend, [
       { name: main.name, color: main.color },
@@ -1170,16 +1256,13 @@
       b.append(document.createElement("i"), document.createTextNode(tf("st_lines", { n: others.length })));
       legend.appendChild(b);
     }
-    const res = stationChart(card.querySelector("[data-chart]"), [main, ...(state.showAll ? others : [])], {
+    stationChart(card.querySelector("[data-chart]"), [main, ...(state.showAll ? others : [])], {
       avg, nat, t0: c, label: tf("aria_plant", { name: main.name }), order: codes,
       onPick: (code, refocus) => {
         chooseStation(code);
         if (refocus) card.querySelector("[data-chart] svg")?.focus();
       },
     });
-    const note = card.querySelector("[data-clipnote]");
-    note.hidden = !res.clipped;
-    if (res.clipped) note.textContent = tf("clipped", { v: sewageFmt(res.yMax) });
     // every station in the province: latest measurement in view and current 4-week trend, fastest-growing first
     const wi = mapState.weeks.length - 1;
     const rows = codes.map(mk).filter(l => l.pts.length).map(l => ({ name: l.name, q: l.pts[l.pts.length - 1], g: stationGrowth(l.code, wi) }))
@@ -1369,10 +1452,14 @@
   // the page's time range also limits the slider
   function syncMapRange(){
     if (!mapState.built) return;
-    const c = cutoff(), from = c === -Infinity ? 0 : Math.max(0, mapState.weeks.findIndex(t => t >= mondayOf(c)));
+    const c = cutoff(), e = rangeEnd(), last = mapState.weeks.length - 1;
+    const from = c === -Infinity ? 0 : Math.max(0, mapState.weeks.findIndex(t => t >= mondayOf(c)));
+    let to = last;
+    if (e !== Infinity) { to = mapState.weeks.findIndex(t => t > e) - 1; if (to < -1) to = last; }
+    to = Math.max(from, to);
     const range = document.getElementById("mapweek");
-    range.min = String(from); range.max = String(mapState.weeks.length - 1);
-    mapState.week = Math.max(from, mapState.week);
+    range.min = String(from); range.max = String(to);
+    mapState.week = Math.min(to, Math.max(from, mapState.week));
     range.value = String(mapState.week);
   }
   const minWeek = () => +document.getElementById("mapweek").min;
@@ -1886,15 +1973,68 @@
 
   // ---------- controls ----------
   const rangeEl = document.getElementById("range");
-  function syncRange(){ for (const b of rangeEl.querySelectorAll("button")) b.setAttribute("aria-pressed", String(+b.dataset.m === state.months)); }
-  rangeEl.addEventListener("click", (e) => {
-    const b = e.target.closest("button"); if (!b) return;
-    state.months = +b.dataset.m; syncRange();
-    try { localStorage.setItem("covidnl.months", String(state.months)); } catch (err) {}
+  const y0El = document.getElementById("y0"), y1El = document.getElementById("y1");
+  for (const sel of [y0El, y1El]) for (let y = FIRST_YEAR; y <= THIS_YEAR; y++) sel.appendChild(Object.assign(document.createElement("option"), { value: String(y), textContent: String(y) }));
+  // "Years" swaps the quick buttons for From/to year pickers in the same place; × swaps back
+  const yearsEl = document.getElementById("years");
+  function syncRange(){
+    const custom = state.months === -1;
+    for (const b of rangeEl.querySelectorAll("button[data-m]")) b.setAttribute("aria-pressed", String(+b.dataset.m === state.months));
+    rangeEl.hidden = custom; yearsEl.hidden = !custom;
+    y0El.value = String(state.y0); y1El.value = String(state.y1);
+  }
+  function rangeChanged(){
+    syncRange();
+    try {
+      localStorage.setItem("covidnl.months", String(state.months));
+      localStorage.setItem("covidnl.lastmonths", String(state.lastMonths));
+      localStorage.setItem("covidnl.years", state.y0 + "-" + state.y1);
+    } catch (err) {}
     drawAll();
     syncMapRange(); drawMap();
+  }
+  rangeEl.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.hasAttribute("data-years")) {
+      // start from the years the quick range covered
+      state.lastMonths = state.months;
+      state.y0 = state.months ? new Date(cutoff()).getUTCFullYear() : FIRST_YEAR; state.y1 = THIS_YEAR;
+      state.months = -1;
+      rangeChanged(); y0El.focus();
+      return;
+    }
+    state.months = +b.dataset.m; state.lastMonths = state.months;
+    rangeChanged();
+  });
+  yearsEl.querySelector("[data-quick]").addEventListener("click", () => {
+    state.months = state.lastMonths;
+    rangeChanged(); rangeEl.querySelector('button[aria-pressed="true"]')?.focus();
+  });
+  for (const sel of [y0El, y1El]) sel.addEventListener("change", () => {
+    let a = +y0El.value, z = +y1El.value;
+    // a start after the end moves the other end along
+    if (a > z) { if (sel === y0El) z = a; else a = z; }
+    state.months = -1; state.y0 = a; state.y1 = z;
+    rangeChanged();
   });
   syncRange();
+  // Provinces in the national chart; switching it on loads the station data if needed
+  document.querySelector("#c-sewage [data-legend]").addEventListener("click", (e) => {
+    const pb = e.target.closest("button[data-pv]");
+    if (pb) {
+      const code = pb.dataset.pv;
+      if (state.provOff.has(code)) state.provOff.delete(code); else state.provOff.add(code);
+      try { localStorage.setItem("covidnl.provoff", JSON.stringify([...state.provOff])); } catch (err) {}
+      drawSewage();
+      document.querySelector(`#c-sewage [data-legend] button[data-pv="${CSS.escape(code)}"]`)?.focus();
+      return;
+    }
+    if (!e.target.closest("button[data-toggle]")) return;
+    state.showProv = !state.showProv;
+    drawSewage();
+    if (state.showProv && !mapState.built) loadPlants().then(drawSewage);
+    document.querySelector("#c-sewage [data-legend] button[data-toggle]")?.focus();
+  });
   let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(drawAll, 150); });
 
   // "Read more" in the banner opens the About dialog; the link is re-rendered on a language change, so delegate
