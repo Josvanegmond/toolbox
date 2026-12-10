@@ -192,6 +192,14 @@
   /* the national chart's Provinces switch, set apart from the legend's plain entries */
   .legend button.chip.provbtn{ font-size:12.5px; font-weight:700; color:var(--accent); border-color:var(--accent); padding:3px 11px; }
   .legend button.chip.provbtn[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink); }
+  /* each province in the national chart's legend switches its line on and off */
+  .legend button.pvchip{
+    font:inherit; font-size:12.5px; color:var(--muted); background:none; border:0; padding:2px 4px; margin:0 -4px;
+    display:inline-flex; align-items:center; gap:6px; cursor:pointer; border-radius:6px;
+  }
+  .legend button.pvchip:hover{ color:var(--ink); }
+  .legend button.pvchip[aria-pressed="false"]{ opacity:.45; text-decoration:line-through; }
+  .legend button.pvchip:focus-visible{ outline:2px solid var(--accent); outline-offset:1px; }
   .legend button.chip.provbtn.err{ color:var(--warn); border-color:var(--warn); background:var(--surface); }
   .plantbar{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:4px 0 8px; }
   select, .btn{
@@ -714,10 +722,11 @@
   // the station chart shows station plantCode in province pv; showAll adds the province's other stations
   // months: how far back from today (0 = everything), or -1 for the years y0 to y1 picked in the bar
   const FIRST_YEAR = 2020, THIS_YEAR = new Date().getUTCFullYear();
-  const state = { months: 12, lastMonths: 12, y0: THIS_YEAR - 1, y1: THIS_YEAR, data: {}, plants: null, plantCode: null, pub: {}, failed: [], pv: null, showAll: false, showProv: false };
+  const state = { months: 12, lastMonths: 12, y0: THIS_YEAR - 1, y1: THIS_YEAR, data: {}, plants: null, plantCode: null, pub: {}, failed: [], pv: null, showAll: false, showProv: false, provOff: new Set() };
   try {
     const QUICK = [1, 6, 12, 48, 0];
     const m = localStorage.getItem("covidnl.months"); if (m !== null) state.months = +m === -1 || QUICK.includes(+m) ? +m : 12;
+    for (const code of JSON.parse(localStorage.getItem("covidnl.provoff") || "[]")) state.provOff.add(String(code));
     const lm = localStorage.getItem("covidnl.lastmonths"); if (lm !== null && QUICK.includes(+lm)) state.lastMonths = +lm;
     const y = (localStorage.getItem("covidnl.years") || "").split("-").map(Number);
     if (y.length === 2 && y.every(v => v >= FIRST_YEAR && v <= THIS_YEAR) && y[0] <= y[1]) [state.y0, state.y1] = y;
@@ -1133,21 +1142,32 @@
     const nat = { name: t("national_avg"), color: css("--s1"), pts, maxGap: 9 * DAY };
     // with Provinces switched on: each province's weekly average (as on the map), plotted mid-week
     const prov = state.showProv && mapState.built ? GEO.provinces.map((P, pv) => ({
-      name: P.name, color: css("--p" + (pv + 1)), width: 1.25, dots: false, maxGap: 15 * DAY, tol: 4 * DAY,
+      code: P.code, name: P.name, color: css("--p" + (pv + 1)), width: 1.25, dots: false, maxGap: 15 * DAY, tol: 4 * DAY,
       pts: mapState.weeks.map((w, wi) => ({ t: w + 3 * DAY, v: mapState.level[pv][wi] })).filter(q => q.v != null && inRange(q.t)),
     })) : [];
     if (prov.length) nat.width = 3;
     const legend = card.querySelector("[data-legend]");
-    if (prov.length) renderLegend(legend, [nat, ...prov.slice().sort((a, b) => a.name.localeCompare(b.name, "nl"))]);
-    else legend.replaceChildren();
+    legend.replaceChildren();
+    if (prov.length) {
+      // the national line, then every province as a switch for its own line
+      const ns = document.createElement("span"), ni = document.createElement("i");
+      ni.style.background = nat.color; ns.append(ni, document.createTextNode(nat.name)); legend.appendChild(ns);
+      for (const s of prov.slice().sort((a, b) => a.name.localeCompare(b.name, "nl"))) {
+        const pb = document.createElement("button");
+        pb.type = "button"; pb.className = "pvchip"; pb.dataset.pv = s.code; pb.setAttribute("aria-pressed", String(!state.provOff.has(s.code)));
+        const i = document.createElement("i"); i.style.background = s.color;
+        pb.append(i, document.createTextNode(s.name));
+        legend.appendChild(pb);
+      }
+    }
     const b = document.createElement("button");
     b.type = "button"; b.className = "chip provbtn"; b.dataset.toggle = "prov"; b.setAttribute("aria-pressed", String(state.showProv));
     const failed = state.showProv && !mapState.built && state.loadState === "error";
     b.classList.toggle("err", failed);
     b.textContent = t(failed ? "provinces_failed" : state.showProv && !mapState.built ? "provinces_loading" : state.showProv ? "provinces_on" : "prov_toggle");
     legend.prepend(b);
-    lineChart(card.querySelector("[data-chart]"), [...prov, nat],
-      { yFmt: sewageFmt, tipFmt: (v) => sewageFmt(v) + " × 10¹¹", label: t("aria_sewage"), primary: prov.length, sortTip: true });
+    lineChart(card.querySelector("[data-chart]"), [...prov.filter(s => !state.provOff.has(s.code)), nat],
+      { yFmt: sewageFmt, tipFmt: (v) => sewageFmt(v) + " × 10¹¹", label: t("aria_sewage"), primary: prov.filter(s => !state.provOff.has(s.code)).length, sortTip: true });
     renderTable(card.querySelector("[data-table]"), [t("date"), "RNA × 10¹¹ / 100k"], pts.slice().reverse().map(p => [fmtDate(p.t), sewageFmt(p.v)]));
   }
   function drawPos(){
@@ -2000,6 +2020,15 @@
   syncRange();
   // Provinces in the national chart; switching it on loads the station data if needed
   document.querySelector("#c-sewage [data-legend]").addEventListener("click", (e) => {
+    const pb = e.target.closest("button[data-pv]");
+    if (pb) {
+      const code = pb.dataset.pv;
+      if (state.provOff.has(code)) state.provOff.delete(code); else state.provOff.add(code);
+      try { localStorage.setItem("covidnl.provoff", JSON.stringify([...state.provOff])); } catch (err) {}
+      drawSewage();
+      document.querySelector(`#c-sewage [data-legend] button[data-pv="${CSS.escape(code)}"]`)?.focus();
+      return;
+    }
     if (!e.target.closest("button[data-toggle]")) return;
     state.showProv = !state.showProv;
     drawSewage();
