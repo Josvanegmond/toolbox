@@ -20,6 +20,7 @@
     --warn:#b5490f;
     --warn-soft:#faeadf;
     --bar-max:960px;
+    --alert-bg:#c2570c; --alert-ink:#ffffff;
     --bar-pad:16px;
     --shadow: 0 1px 2px rgba(10,13,14,0.04), 0 8px 24px -12px rgba(10,13,14,0.16);
     --grid:#e1e0d9;
@@ -174,11 +175,24 @@
   .tip .row b{ font-variant-numeric:tabular-nums; }
   .tip .row span{ color:var(--muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 
-  .years{ display:inline-flex; align-items:center; gap:6px; font-size:12.5px; color:var(--muted); }
-  .years select{ padding:5px 8px; font-size:12.5px; }
-  .years.on select{ border-color:var(--accent); color:var(--ink); }
-  .disclaimer.alert{ border-width:2px; font-size:14.5px; font-weight:600; color:var(--ink); }
-  .disclaimer.alert a{ font-weight:700; }
+  /* the year pickers take the quick range buttons' place */
+  .seg.years{ align-items:center; gap:6px; padding:3px 3px 3px 12px; font-size:12.5px; color:var(--muted); }
+  .seg[hidden]{ display:none; }
+  .seg.years select{ padding:3px 6px; font-size:12.5px; border-radius:999px; border-color:var(--accent); color:var(--ink); }
+  .seg button.yrsbtn{ border-left:1px solid var(--line); border-radius:0 999px 999px 0; }
+  .alertband{ background:var(--alert-bg); color:var(--alert-ink); }
+  .alertband-inner{
+    max-width:var(--bar-max); margin:0 auto; display:flex; gap:10px; align-items:flex-start;
+    padding-block:12px; padding-left:max(var(--bar-pad), env(safe-area-inset-left, 0px)); padding-right:max(var(--bar-pad), env(safe-area-inset-right, 0px));
+    font-size:14.5px; font-weight:600; line-height:1.45;
+  }
+  .alertband .mark{ font-weight:800; flex:none; }
+  .alertband a{ color:inherit; text-decoration:underline; text-underline-offset:3px; font-weight:800; }
+  .alertband a:focus-visible{ outline:2px solid var(--alert-ink); outline-offset:2px; border-radius:2px; }
+  /* the national chart's Provinces switch, set apart from the legend's plain entries */
+  .legend button.chip.provbtn{ font-size:12.5px; font-weight:700; color:var(--accent); border-color:var(--accent); padding:3px 11px; }
+  .legend button.chip.provbtn[aria-pressed="true"]{ background:var(--accent); color:var(--accent-ink); }
+  .legend button.chip.provbtn.err{ color:var(--warn); border-color:var(--warn); background:var(--surface); }
   .plantbar{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin:4px 0 8px; }
   select, .btn{
     font:inherit; font-size:13px; color:var(--ink); background:var(--surface);
@@ -284,10 +298,12 @@
       <button type="button" data-m="36" data-i18n="r36">3 yr</button>
       <button type="button" data-m="48" data-i18n="r48">4 yr</button>
       <button type="button" data-m="0" data-i18n="rall">All</button>
+      <button type="button" class="yrsbtn" data-years data-i18n="r_years">Years</button>
     </div>
-    <div class="years" id="years">
+    <div class="seg years" role="group" data-i18n-aria="range_aria" id="years" hidden>
       <label for="y0" data-i18n="yr_from">From</label><select id="y0"></select>
       <label for="y1" data-i18n="yr_to">to</label><select id="y1"></select>
+      <button type="button" data-quick data-i18n-aria="r_quick" aria-label="Quick ranges">&times;</button>
     </div>
     <div class="toolbar">
       <div class="langtoggle" role="group" aria-label="Taal / Language">
@@ -299,11 +315,13 @@
     </div>
   </div>
 </div>
-<div class="wrap">
-  <div class="disclaimer alert" role="note">
+<div class="alertband" role="note">
+  <div class="alertband-inner">
     <span class="mark" aria-hidden="true">!</span>
     <div data-i18n-html="rivm_stop"></div>
   </div>
+</div>
+<div class="wrap">
   <header>
     <span class="eyebrow"><a href="../index.html">Toolbox</a> · <span data-i18n="eyebrow">RIVM open data</span></span>
     <h1 data-i18n="h1">COVID-19 in the Netherlands</h1>
@@ -503,9 +521,9 @@
       src_pdok: "Provinciegrenzen en postcodegebieden voor de kaart.",
       src_rws: "Locaties van de rioolwaterstations.",
       range_aria: "Periode", r3: "3 mnd", r6: "6 mnd", r12: "1 jr", r24: "2 jr", r36: "3 jr", r48: "4 jr", rall: "Alles",
-      yr_from: "Van", yr_to: "t/m",
+      yr_from: "Van", yr_to: "t/m", r_years: "Jaren", r_quick: "Terug naar snelkeuze",
       rivm_stop: 'Het RIVM heeft abrupt <a href="https://www.rivm.nl/rioolwateronderzoek/actualiteiten-over-rioolwateronderzoek#stoppen-rioolwateronderzoek-covid19" target="_blank" rel="noopener">besloten</a> vanaf 2027 geen data meer te updaten. Teken de <a href="https://petities.nl/petities/behoud-onderzoek-en-publicatie-van-covid-19-in-het-rioolwater-door-het-rivm" target="_blank" rel="noopener">petitie</a> om deze cruciale informatievoorziening te laten behouden.',
-      provinces: "Provincies", provinces_loading: "Provincies (laden…)",
+      prov_toggle: "+ Provincies", provinces_on: "Provincies ✓", provinces_loading: "Provincies laden…", provinces_failed: "Provincies: stationsdata niet beschikbaar",
       table: "Tabel", method: "Methode", stats: "Cijfers", source: "Bron", sources: "Bronnen",
       sew_h: "Virus in rioolwater, landelijk", sew_sub: "RNA-deeltjes per 100.000 inwoners",
       m_value: "Waarde", m_value_d: "Gemiddelde over stations, gewogen naar inwoners",
@@ -579,9 +597,9 @@
       src_pdok: "Province boundaries and postcode areas for the map.",
       src_rws: "Locations of the sewage stations.",
       range_aria: "Time range", r3: "3 mo", r6: "6 mo", r12: "1 yr", r24: "2 yr", r36: "3 yr", r48: "4 yr", rall: "All",
-      yr_from: "From", yr_to: "to",
+      yr_from: "From", yr_to: "to", r_years: "Years", r_quick: "Back to quick ranges",
       rivm_stop: 'RIVM has abruptly <a href="https://www.rivm.nl/rioolwateronderzoek/actualiteiten-over-rioolwateronderzoek#stoppen-rioolwateronderzoek-covid19" target="_blank" rel="noopener">decided</a> to stop updating this data from 2027. Sign the <a href="https://petities.nl/petities/behoud-onderzoek-en-publicatie-van-covid-19-in-het-rioolwater-door-het-rivm" target="_blank" rel="noopener">petition</a> to keep this crucial source of information.',
-      provinces: "Provinces", provinces_loading: "Provinces (loading…)",
+      prov_toggle: "+ Provinces", provinces_on: "Provinces ✓", provinces_loading: "Loading provinces…", provinces_failed: "Provinces: station data unavailable",
       table: "Table", method: "Method", stats: "Stats", source: "Source", sources: "Sources",
       sew_h: "Virus in sewage, national", sew_sub: "RNA particles per 100,000 inhabitants",
       m_value: "Value", m_value_d: "Population-weighted mean over stations",
@@ -698,9 +716,10 @@
   // the station chart shows station plantCode in province pv; showAll adds the province's other stations
   // months: how far back from today (0 = everything), or -1 for the years y0 to y1 picked in the bar
   const FIRST_YEAR = 2020, THIS_YEAR = new Date().getUTCFullYear();
-  const state = { months: 12, y0: THIS_YEAR - 1, y1: THIS_YEAR, data: {}, plants: null, plantCode: null, pub: {}, failed: [], pv: null, showAll: false, showProv: false };
+  const state = { months: 12, lastMonths: 12, y0: THIS_YEAR - 1, y1: THIS_YEAR, data: {}, plants: null, plantCode: null, pub: {}, failed: [], pv: null, showAll: false, showProv: false };
   try {
     const m = localStorage.getItem("covidnl.months"); if (m !== null) state.months = +m;
+    const lm = localStorage.getItem("covidnl.lastmonths"); if (lm !== null && +lm >= 0) state.lastMonths = +lm;
     const y = (localStorage.getItem("covidnl.years") || "").split("-").map(Number);
     if (y.length === 2 && y.every(v => v >= FIRST_YEAR && v <= THIS_YEAR) && y[0] <= y[1]) [state.y0, state.y1] = y;
   } catch (e) {}
@@ -1123,9 +1142,11 @@
     if (prov.length) renderLegend(legend, [nat, ...prov.slice().sort((a, b) => a.name.localeCompare(b.name, "nl"))]);
     else legend.replaceChildren();
     const b = document.createElement("button");
-    b.type = "button"; b.className = "chip"; b.dataset.toggle = "prov"; b.setAttribute("aria-pressed", String(state.showProv));
-    b.append(document.createElement("i"), document.createTextNode(t(state.showProv && !mapState.built && state.loadState === "loading" ? "provinces_loading" : "provinces")));
-    legend.appendChild(b);
+    b.type = "button"; b.className = "chip provbtn"; b.dataset.toggle = "prov"; b.setAttribute("aria-pressed", String(state.showProv));
+    const failed = state.showProv && !mapState.built && state.loadState === "error";
+    b.classList.toggle("err", failed);
+    b.textContent = t(failed ? "provinces_failed" : state.showProv && !mapState.built ? "provinces_loading" : state.showProv ? "provinces_on" : "prov_toggle");
+    legend.prepend(b);
     lineChart(card.querySelector("[data-chart]"), [...prov, nat],
       { yFmt: sewageFmt, tipFmt: (v) => sewageFmt(v) + " × 10¹¹", label: t("aria_sewage"), primary: prov.length, sortTip: true });
     renderTable(card.querySelector("[data-table]"), [t("date"), "RNA × 10¹¹ / 100k"], pts.slice().reverse().map(p => [fmtDate(p.t), sewageFmt(p.v)]));
@@ -1935,18 +1956,19 @@
   const rangeEl = document.getElementById("range");
   const y0El = document.getElementById("y0"), y1El = document.getElementById("y1");
   for (const sel of [y0El, y1El]) for (let y = FIRST_YEAR; y <= THIS_YEAR; y++) sel.appendChild(Object.assign(document.createElement("option"), { value: String(y), textContent: String(y) }));
-  // the year pickers show the years the current range spans; picking a year switches to that span
+  // "Years" swaps the quick buttons for From/to year pickers in the same place; × swaps back
+  const yearsEl = document.getElementById("years");
   function syncRange(){
-    for (const b of rangeEl.querySelectorAll("button")) b.setAttribute("aria-pressed", String(+b.dataset.m === state.months));
     const custom = state.months === -1;
-    document.getElementById("years").classList.toggle("on", custom);
-    y0El.value = String(custom ? state.y0 : state.months ? new Date(cutoff()).getUTCFullYear() : FIRST_YEAR);
-    y1El.value = String(custom ? state.y1 : THIS_YEAR);
+    for (const b of rangeEl.querySelectorAll("button[data-m]")) b.setAttribute("aria-pressed", String(+b.dataset.m === state.months));
+    rangeEl.hidden = custom; yearsEl.hidden = !custom;
+    y0El.value = String(state.y0); y1El.value = String(state.y1);
   }
   function rangeChanged(){
     syncRange();
     try {
       localStorage.setItem("covidnl.months", String(state.months));
+      localStorage.setItem("covidnl.lastmonths", String(state.lastMonths));
       localStorage.setItem("covidnl.years", state.y0 + "-" + state.y1);
     } catch (err) {}
     drawAll();
@@ -1954,8 +1976,20 @@
   }
   rangeEl.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
-    state.months = +b.dataset.m;
+    if (b.hasAttribute("data-years")) {
+      // start from the years the quick range covered
+      state.lastMonths = state.months;
+      state.y0 = state.months ? new Date(cutoff()).getUTCFullYear() : FIRST_YEAR; state.y1 = THIS_YEAR;
+      state.months = -1;
+      rangeChanged(); y0El.focus();
+      return;
+    }
+    state.months = +b.dataset.m; state.lastMonths = state.months;
     rangeChanged();
+  });
+  yearsEl.querySelector("[data-quick]").addEventListener("click", () => {
+    state.months = state.lastMonths;
+    rangeChanged(); rangeEl.querySelector('button[aria-pressed="true"]')?.focus();
   });
   for (const sel of [y0El, y1El]) sel.addEventListener("change", () => {
     let a = +y0El.value, z = +y1El.value;
