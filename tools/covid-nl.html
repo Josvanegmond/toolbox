@@ -687,7 +687,10 @@
   const day = (s) => Date.UTC(+s.slice(0,4), +s.slice(5,7) - 1, +s.slice(8,10));
 
   async function load(key){
-    const r = await fetch(BASE + FILES[key]);
+    // "no-cache": always ask RIVM whether the file changed. RIVM sends no expiry, so without this a
+    // browser guesses how long its stored copy is good (Firefox longer than Chrome) and can show last
+    // week's data. An unchanged file costs only a short "not modified" reply.
+    const r = await fetch(BASE + FILES[key], { cache: "no-cache" });
     if (!r.ok) throw new Error(FILES[key] + ": HTTP " + r.status);
     return parseCSV(await r.text());
   }
